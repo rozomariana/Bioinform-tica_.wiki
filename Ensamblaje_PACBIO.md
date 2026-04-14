@@ -16,6 +16,10 @@ PASAR DE BAM A FATQ
 <img width="1362" height="659" alt="image" src="https://github.com/user-attachments/assets/9e02db70-39bc-42be-b841-e781459e84cf" />
 bam2fastq -o pacbio_reads.fastq m64004_210929_143746.bc2008.bamA
 
+
+
+1 contings significa que es una sola secuencia
+
 Para revisar reportes de calidad cambia segu  el tipo de secuenciacion:
 - UIlummina es fastqc
 nanopore y pacbio es nano plot
