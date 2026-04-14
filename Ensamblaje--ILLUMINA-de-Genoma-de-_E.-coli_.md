@@ -3,13 +3,19 @@
 * QC
 * ENSAMBLAJE
 * ANÁLISIS
+<br>
+
 ---
+<br>
 
 # 1. Descargar
 ``module load sratoolkit/3.2.0``
 ``prefetch ERR008613``
 
+<br>
+
 ---
+<br>
 
 # 2. Transformar el .sra a fastq
 
@@ -27,7 +33,10 @@ module load sratoolkit/3.2.0
 
 fasterq-dump ERR008613/ERR008613.sra --split-files```
 
+<br>
+
 ---
+<br>
 
 # 3. Obtener archivos .fastqc.zip
 
@@ -43,7 +52,10 @@ fasterq-dump ERR008613/ERR008613.sra --split-files```
 
 ```scp -i bio.pt.pem -P 53841 bio.pt@loginpub-hpc.urosario.edu.co:/home/bio.pt/data/marianarozor/clases/ensamblaje/illumina/ERR008613_2_fastqc.zip /mnt/c/Users/Mariana\ Rozo/Downloads/```
 
+<br>
+
 ---
+<br>
 
 # 5. Visualizarlo
 
@@ -52,7 +64,10 @@ Cuando analizamos las imagenes y graficos las colas se cortan si tiene mala cali
 
 <img width="731" height="519" alt="image" src="https://github.com/user-attachments/assets/444d2724-efd0-4fc0-b0ec-0794c49316c2" />
 
+<br>
+
 ---
+<br>
 
 # TEORÍA ENSAMBLAJES
 
@@ -64,8 +79,10 @@ se usa un sbash para que cuando visualise una linea para facilitar la lectura en
 -Siempre mapeo contra mi genoma  
 -Es importante saber cuantas veces se secuencia es deri la COBERTURA  
 
----
+<br>
 
+---
+<br>
 # Definiciones de:
 
 ## Reads:
@@ -80,13 +97,19 @@ Cuando hacemos un ensamblaje la longitud maxima a la que se llega son scaffolds 
 
 Teoria de grafos: Toman los reads y los divide en Kmers segun la cantidad de pares de bases , lo que hace es agregar de a 1 , siempre manteiendo un tamaño de 4 , el algoritmo arma rompecabezas : se maneja el concepto de la caja negra
 
+<br>
+
 ---
+<br>
 
 # CALCULAR EL NÚMERO DE KMERS
 
 Kmers: 4 mers = Fragmentos de 4 nucleotidos
 
+<br>
+
 ---
+<br>
 
 # Código kmer.sh
 
@@ -106,7 +129,10 @@ ERR008613_1.fastq ERR008613_2.fastq \
 -o before.jf
 jellyfish histo before.jf > before.histo ```
 
+<br>
+
 ---
+<br>
 
 # TRIMMOMATIC Y CORTE DE SINGLETOS
 
@@ -121,7 +147,10 @@ Se generan 2 archivos:
 * paired: Cuando la forward y revers pasa el filtro de calidad  
 * unpaired: Cuando solo una paso el filtro de calidad  
 
+<br>
+
 ---
+<br>
 
 # INFORMACIÓN IMPORTANTE PARA TRIMMOMATIC
 
@@ -137,7 +166,10 @@ Reads: 2×100 bp
 Insert size: ~215 bp  
 Coverage: ~600×
 
+<br>
+
 ---
+<br>
 
 # Código Trimmomatic
 
@@ -163,7 +195,10 @@ LEADING:3 TRAILING:3 \
 SLIDINGWINDOW:4:15 \
 MINLEN:36```
 
+<br>
+
 ---
+<br>
 
 # KMER DESPUÉS DEL CORTE
 
@@ -184,7 +219,10 @@ R1_paired.fastq R2_paired.fastq \
 -o after.jf
 jellyfish histo before.jf > after.histo```
 
+<br>
+
 ---
+<br>
 
 # CÓDIGO PARA ENSAMBLAJE
 
@@ -204,7 +242,10 @@ Importante usar el careful ya que  la idea es que se a cuidadoso que corte los s
 
 ```spades.py --careful -1 R1_paired.fastq -2 R2_paired.fastq -o ecoli_illumina```
 
+<br>
+
 ---
+<br>
 
 # TAREA QUAST
 
@@ -213,7 +254,10 @@ Correr con salloc o con sbatch dependeindo si el cluster me da o no recursos
 
 `/datacnmat01/ciencias/appsbio/conda/pkgs/quast-5.2.0-py39pl5321h4e691d4_3/opt/quast-5.2.0/quast.py scaffolds.fasta -o quast_results`
 
+<br>
+
 ---
+<br>
 
 # ANÁLISIS ESTADÍSTICOS DE QUAST
 
