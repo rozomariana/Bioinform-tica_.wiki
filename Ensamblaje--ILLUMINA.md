@@ -5,16 +5,16 @@
 * ANÁLISIS
 <br>
 
----
 <br>
 
 # 1. Descargar
 ``module load sratoolkit/3.2.0``
+
 ``prefetch ERR008613``
 
 <br>
 
----
+
 <br>
 
 # 2. Transformar el .sra a fastq
@@ -35,7 +35,7 @@ fasterq-dump ERR008613/ERR008613.sra --split-files```
 
 <br>
 
----
+
 <br>
 
 # 3. Obtener archivos .fastqc.zip
