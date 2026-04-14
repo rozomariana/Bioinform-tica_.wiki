@@ -1,1 +1,1 @@
-<img width="1358" height="698" alt="image" src="https://github.com/user-attachments/assets/f81fb277-8a80-4f28-8a59-fa517b99a169" />
+[Regular Expressions - Bioinfo_UR](https://github.com/paula-torres/Bioinfo_UR/wiki/01_Regular_expressions#regular-expressions-expresiones-regulares)
