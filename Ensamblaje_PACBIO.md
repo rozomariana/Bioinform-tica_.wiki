@@ -1,6 +1,66 @@
+Explica y define el fundamento de PCABIO 
+genwra un coido para colocar la imagen de ejemplo de a secuencia
 Multiplexado: Uso de barcobs se asigna una secunaid a de adn especific aantes de mexclar a es como un primer que se une y este es el barcod 
 fragmento pequeño oatra identifcar cual es
 diferncia entre barcofd de identificacion de especies y barcod de secuenciacion
-.bam
-Demultiplex obtener archvos indeipendeintes or cada indivuduo
-[PACBIO] (https://www.pacb.com/connect/datasets/)
+* [PACBIO] (https://www.pacb.com/connect/datasets/)
+* Manda archivos .bam y .fasta despues de secuencias en PACBIO
+* .bam
+* Demultiplex obtener archvos indeipendeintes or cada indivuduo con el ´programa LIMA se demora demasiado. https://lima.how/get-started.html aca busco 
+como sacar el codigo, aca sale es desmultiplexaod y si vbarcods.
+
+Ahora si, primero vamos a convertir nuestro archivo, haganlo con salloc, no olviden cargar el modulo!!
+. bam se origina de PACBIO O DE MAPEOS
+
+PASAR DE BAM A FATQ
+<img width="1362" height="659" alt="image" src="https://github.com/user-attachments/assets/9e02db70-39bc-42be-b841-e781459e84cf" />
+bam2fastq -o pacbio_reads.fastq m64004_210929_143746.bc2008.bamA
+
+Para revisar reportes de calidad cambia segu  el tipo de secuenciacion:
+- UIlummina es fastqc
+nanopore y pacbio es nano plot
+
+:
+
+/datacnmat01/ciencias/appsbio/conda/envs/VirDetector/bin/NanoPlot --fastq pacbio_reads.fastq -o nanoplot_out
+se obtuenen html o el stas.txt
+
+<img width="1259" height="154" alt="image" src="https://github.com/user-attachments/assets/e53eacd3-63cf-45ca-9a05-1f0f52ffe799" />
+
+en ilumina un avlor a 30 es bueno en el preescor quility
+pero en en nanoplot se mira segun el metodo de sencueic acion por ejemplo pacbio hifilt en ese  tiene que ser 20  en calida
+( en pacbio es una maauor longitud en comparacion con illumina) se iusa una conversion a logartismo
+ejemplo : 
+valores mayores a 20 es bueno...
+<img width="631" height="450" alt="image" src="https://github.com/user-attachments/assets/da287908-5c71-4530-a923-3467a7ac9eb2" />
+
+PROCEOSO DE FILTRADO:
+EEN PACBIO se hace proceso de remosion de adaptadores se elimina solo filtros por lontiud no s eusa trimomatic dado que ya antes se sacron los adaptadores se usa la base de datos para sacr los abrcodinds
+pacbio usa esosa batcodin eso simpre lo envian entoces es una base de dtaos y esos ide tifica y saca los barcod pero para los adaptadores no tengo que espceificar el adaptador porque es ¿como muy estandar entomces uya lima so identifica y saca.
+
+
+(base) [bio.pt@caldas01 Pacbio]$ /datacnmat01/ciencias/appsbio/conda/envs/nanopack/bin/seqkit stats pacbio_reads.fastq
+file                format  type  num_seqs      sum_len  min_len  avg_len  max_len
+pacbio_reads.fastq  FASTQ   DNA     14,605  132,317,737      960  9,059.8   23,479
+(base) [bio.pt@caldas01 Pacbio]$ /datacnmat01/ciencias/appsbio/conda/envs/nanopack/bin/seqkit seq -m 1000 pacbio_reads.fastq -g > pacbio_filtered.fastq
+/datacnmat01/ciencias/appsbio/conda/envs/nanopack/bin/seqkit seq -m 1000 pacbio_reads.fastq -g > pacbio_filtered.fa
+se usa -g para remover los gaps
+la lontud minima si cambia:
+
+
+(base) [bio.pt@caldas01 Pacbio]$ /datacnmat01/ciencias/appsbio/conda/envs/nanopack/bin/seqkit stats pacbio_filtered.fastq
+file                   format  type  num_seqs      sum_len  min_len  avg_len  max_len
+pacbio_filtered.fastq  FASTQ   DNA     14,604  132,316,777    1,019  9,060.3   23,479
+
+sbach:
+Fly
+16 nucleos
+20 minutos 
+pacbio highfly
+parametro de trees -t es para oaralecilsa se usa el mismo numeor de nucleos es e es el valor que debe ir ahi en ambos hay que revisar lamforma de escribirlo
+
+a comparar [Flye](https://github.com/mikolmogorov/Flye) y [HiFi Microbial Assembly](https://github.com/PacificBiosciences/HiFi-MAG-WDL).
+para fludenbo acrgar python
+
+
+
