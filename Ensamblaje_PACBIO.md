@@ -62,5 +62,8 @@ parametro de trees -t es para oaralecilsa se usa el mismo numeor de nucleos es e
 a comparar [Flye](https://github.com/mikolmogorov/Flye) y [HiFi Microbial Assembly](https://github.com/PacificBiosciences/HiFi-MAG-WDL).
 para fludenbo acrgar python
 
+<img width="1273" height="516" alt="image" src="https://github.com/user-attachments/assets/bcdda19a-bdff-40a7-9456-f51de4cce528" />
+<img width="1273" height="516" alt="image" src="https://github.com/user-attachments/assets/bcdda19a-bdff-40a7-9456-f51de4cce528" />
+
 
 
