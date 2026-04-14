@@ -62,8 +62,44 @@ parametro de trees -t es para oaralecilsa se usa el mismo numeor de nucleos es e
 a comparar [Flye](https://github.com/mikolmogorov/Flye) y [HiFi Microbial Assembly](https://github.com/PacificBiosciences/HiFi-MAG-WDL).
 para fludenbo acrgar python
 
-<img width="1273" height="516" alt="image" src="https://github.com/user-attachments/assets/bcdda19a-bdff-40a7-9456-f51de4cce528" />
-<img width="1273" height="516" alt="image" src="https://github.com/user-attachments/assets/bcdda19a-bdff-40a7-9456-f51de4cce528" />
+SE HIZO UN ENSAMBKAE DE FLYE Y CON HIFFI PARA VER LAS DIFERENCIAS SE USO LUEGO QUEST PARA LAS ESTADISTICAS Y SE VISUALISO EL RESULT.TXT
+ARCHIVOS .SH PARA CADA TIPO DE ENSAMBLAJE:
 
+#!/bin/bash
+#SBATCH -p normal #Particion (cola)
+#SBATCH -N 1 # Numero de nodos
+#SBATCH -n 16 # Numero de nucleos
+#SBATCH -t 0-00:20 # limite de tiempo (D-HH:MM)
+#SBATCH -o salida_fly1.out # Salida STDOUT
+#SBATCH -e error_fly1.err # Salida STDERR
+#SBATCH --mail-user=mariana.rozor@urosario.edu.co #Direccion e-mail a donde notificar el estado del trabajo
+#SBATCH --mail-type=ALL #Especifica que eventos notificar al correo (ALL, BEGIN, END, REQUEUE, FAIL)
+
+-------------------
+
+module load python/3.6.6
+/opt/ohpc/pub/compiler/python/3.6.6/bin/flye --pacbio-hifi pacbio_filtered.fastq --out-dir resultados_flye -t 16
+
+#!/bin/bash
+#SBATCH -p normal #Particion (cola)
+#SBATCH -N 1 # Numero de nodos
+#SBATCH -n 16 # Numero de nucleos
+#SBATCH -t 0-00:20 # limite de tiempo (D-HH:MM)
+#SBATCH -o salida_fly.out # Salida STDOUT
+#SBATCH -e error_fly.err # Salida STDERR
+#SBATCH --mail-user=mariana.rozor@urosario.edu.co #Direccion e-mail a donde notificar el estado del trabajo
+#SBATCH --mail-type=ALL #Especifica que eventos notificar al correo (ALL, BEGIN, END, REQUEUE, FAIL)
+
+/datacnmat01/ciencias/appsbio/conda/envs/appsbioNano/bin/hifiasm -o ensamblaje_hifi.asm -t 16 pacbio_filtered.fastq
+
+-------------
+
+/datacnmat01/ciencias/appsbio/conda/pkgs/quast-5.2.0-py39pl5321h4e691d4_3/opt/quast-5.2.0/quast.py assembly.fasta -o quast_fly_ensamblaje
+flye:
+<img width="1239" height="480" alt="image" src="https://github.com/user-attachments/assets/ddde4102-2999-4035-bf2b-08e10cf9a1b1" />
+
+/datacnmat01/ciencias/appsbio/conda/pkgs/quast-5.2.0-py39pl5321h4e691d4_3/opt/quast-5.2.0/quast.py ecoli.asm.fasta -o quast_hifi_ensamblaje
+hiffi:
+<img width="1273" height="516" alt="image" src="https://github.com/user-attachments/assets/bcdda19a-bdff-40a7-9456-f51de4cce528" />
 
 
