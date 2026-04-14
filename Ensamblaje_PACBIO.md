@@ -1,4 +1,4 @@
-# Secuenciación PacBio – Apuntes completos
+# PIPELINE PACBIO PARA ENSAMBLAR E. COLI
 
 ## Fundamento de PacBio
 
