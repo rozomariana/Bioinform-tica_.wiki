@@ -1,191 +1,183 @@
-# PIPELINE COMPLETO ILLUMINA: de Genoma de _E. coli_ 
-* DESCARGA, 
-* QC
-* ENSAMBLAJE
-* ANÁLISIS
-<br>
+# 🧬 PIPELINE COMPLETO ILLUMINA: Genoma de *E. coli*
+
+**DESCARGA · QC · ENSAMBLAJE · ANÁLISIS**
 
 <br>
+
+---
 
 # 1. Descargar
-``module load sratoolkit/3.2.0``
 
-``prefetch ERR008613``
+```
+module load sratoolkit/3.2.0
+prefetch ERR008613
+```
 
 <br>
 
-
-<br>
+---
 
 # 2. Transformar el .sra a fastq
 
-```#!/bin/bash
-#SBATCH -p normal #Particion (cola)
-#SBATCH -N 1 # Numero de nodos
-#SBATCH -n 2 # Numero de nucleos
-#SBATCH -t 0-00:5 # limite de tiempo (D-HH:MM)
-#SBATCH -o salida.out # Salida STDOUT
-#SBATCH -e error.err # Salida STDERR
-#SBATCH --mail-user=mariana.rozor@urosario.edu.co #Direccion e-mail a donde notificar el estado del trabajo
-#SBATCH --mail-type=ALL #Especifica que eventos notificar al correo (ALL, BEGIN, END, REQUEUE, FAIL)
+```bash
+#!/bin/bash
+#SBATCH -p normal
+#SBATCH -N 1
+#SBATCH -n 2
+#SBATCH -t 0-00:5
+#SBATCH -o salida.out
+#SBATCH -e error.err
+#SBATCH --mail-user=mariana.rozor@urosario.edu.co
+#SBATCH --mail-type=ALL
 
 module load sratoolkit/3.2.0
 
-fasterq-dump ERR008613/ERR008613.sra --split-files```
+fasterq-dump ERR008613/ERR008613.sra --split-files
+```
 
 <br>
 
-
-<br>
+---
 
 # 3. Obtener archivos .fastqc.zip
 
-``module load fastqc ``
-
-``fastqc *name.fastq``
+```
+module load fastqc
+fastqc *name.fastq
+```
 
 ---
 
 # 4. Descargar y revisar calidad
 
-```scp -i bio.pt.pem -P 53841 bio.pt@loginpub-hpc.urosario.edu.co:/home/bio.pt/data/marianarozor/clases/ensamblaje/illumina/ERR008613_1_fastqc.zip /mnt/c/Users/Mariana\ Rozo/Downloads/```
+```bash
+scp -i bio.pt.pem -P 53841 bio.pt@loginpub-hpc.urosario.edu.co:/home/bio.pt/data/marianarozor/clases/ensamblaje/illumina/ERR008613_1_fastqc.zip /mnt/c/Users/Mariana\ Rozo/Downloads/
 
-```scp -i bio.pt.pem -P 53841 bio.pt@loginpub-hpc.urosario.edu.co:/home/bio.pt/data/marianarozor/clases/ensamblaje/illumina/ERR008613_2_fastqc.zip /mnt/c/Users/Mariana\ Rozo/Downloads/```
-
-<br>
-
----
-<br>
-
-# 5. Visualizarlo
-
-Archivos html: siempre se descargarn con los archivos adicionales porque aasi funcionan ademas eesto se pueden modificar en lenguaje yava  
-Cuando analizamos las imagenes y graficos las colas se cortan si tiene mala calidad  
-
-<img width="731" height="519" alt="image" src="https://github.com/user-attachments/assets/444d2724-efd0-4fc0-b0ec-0794c49316c2" />
-
-<br>
-
----
-<br>
-
-# TEORÍA ENSAMBLAJES
-
-Cómo vimos en clase, tener un genoma de referencia es clave para muchos de los análisis que queremos hacer para responder preguntas de investigación. Para ello, debemos realizar un ensamblaje. Hoy ensamblaremos el genoma de Escherichia coli y lo vamos a hacer de dos formas, usando secuencias de illumina y de Pacbio.
-
-se usa un sbash para que cuando visualise una linea para facilitar la lectura en este caso todo correposnde a lia  isma linea de cpomando pero usando el simbolo facilita que indique al cluster que es una sola linea  
-
--Creo el genoma de referencia  
--Siempre mapeo contra mi genoma  
--Es importante saber cuantas veces se secuencia es deri la COBERTURA  
-
-<br>
-
----
-<br>
-# Definiciones de:
-
-## Reads:
-## Contings:
-## Scaffolds:
-
-Cuando hacemos un ensamblaje la longitud maxima a la que se llega son scaffolds (fragmentos largos)
+scp -i bio.pt.pem -P 53841 bio.pt@loginpub-hpc.urosario.edu.co:/home/bio.pt/data/marianarozor/clases/ensamblaje/illumina/ERR008613_2_fastqc.zip /mnt/c/Users/Mariana\ Rozo/Downloads/
+```
 
 ---
 
-# TEORÍA DE GRAFOS
+# 5. Visualización
 
-Teoria de grafos: Toman los reads y los divide en Kmers segun la cantidad de pares de bases , lo que hace es agregar de a 1 , siempre manteiendo un tamaño de 4 , el algoritmo arma rompecabezas : se maneja el concepto de la caja negra
-
-<br>
-
----
-<br>
-
-# CALCULAR EL NÚMERO DE KMERS
-
-Kmers: 4 mers = Fragmentos de 4 nucleotidos
-
-<br>
+- Los archivos HTML deben descargarse junto con sus carpetas asociadas.  
+- Se pueden modificar (HTML/Java).  
+- Las lecturas de baja calidad suelen cortarse en los extremos.
 
 ---
-<br>
 
-# Código kmer.sh
+# 🧠 TEORÍA DE ENSAMBLAJES
 
-```#!/bin/bash
-#SBATCH -p normal #Particion (cola)
-#SBATCH -N 1 # Numero de nodos
-#SBATCH -n 2 # Numero de nucleos
-#SBATCH -t 0-00:5 # limite de tiempo (D-HH:MM)
-#SBATCH -o salida.out # Salida STDOUT
-#SBATCH -e error.err # Salida STDERR
-#SBATCH --mail-user=mariana.rozor@urosario.edu.co #Direccion e-mail a donde notificar el estado del trabajo
-#SBATCH --mail-type=ALL #Especifica que eventos notificar al correo (ALL, BEGIN, END, REQUEUE, FAIL)```
+Para responder preguntas biológicas, necesitamos un **genoma de referencia**, que se obtiene mediante ensamblaje.
 
-```module load jellyfish
+- Se ensamblará *E. coli* usando:
+  - Illumina
+  - PacBio
+
+### Conceptos clave
+
+- Se usa `\` para indicar continuidad de una misma línea en bash  
+- Siempre se mapea contra un genoma de referencia  
+- Importante: **Cobertura (coverage)**  
+
+---
+
+# 📚 Definiciones
+
+## Reads  
+Fragmentos cortos de secuencias
+
+## Contigs  
+Secuencias continuas ensambladas
+
+## Scaffolds  
+Fragmentos más largos (máximo nivel típico en ensamblaje)
+
+---
+
+# 🔗 TEORÍA DE GRAFOS
+
+- Divide reads en **kmers**
+- Ejemplo: k = 4 → fragmentos de 4 nucleótidos
+- Construye un grafo tipo rompecabezas
+- Concepto: “caja negra” del ensamblaje
+
+---
+
+# 🔢 CALCULAR KMERS
+
+Kmers = fragmentos de longitud k  
+Ejemplo: 4-mers
+
+---
+
+# ⚙️ Código kmer.sh
+
+```bash
+#!/bin/bash
+#SBATCH -p normal
+#SBATCH -N 1
+#SBATCH -n 2
+#SBATCH -t 0-00:5
+#SBATCH -o salida.out
+#SBATCH -e error.err
+#SBATCH --mail-user=mariana.rozor@urosario.edu.co
+#SBATCH --mail-type=ALL
+
+module load jellyfish
+
 jellyfish count -C -m 21 -s 100M -t 4 \
 ERR008613_1.fastq ERR008613_2.fastq \
 -o before.jf
-jellyfish histo before.jf > before.histo ```
 
-<br>
-
----
-<br>
-
-# TRIMMOMATIC Y CORTE DE SINGLETOS
-
-Los singletos son un error para el ensamblaje se debe quitar, se usa trimotaic usando la dependecia de java  
-Se va quiytar calidades menor a 33:  
-Solo quedaria:
-
-<img width="814" height="147" alt="image" src="https://github.com/user-attachments/assets/5902f9aa-f67f-458c-bc06-c40b8a28d074" />
-
-Se generan 2 archivos:
-
-* paired: Cuando la forward y revers pasa el filtro de calidad  
-* unpaired: Cuando solo una paso el filtro de calidad  
-
-<br>
+jellyfish histo before.jf > before.histo
+```
 
 ---
-<br>
 
-# INFORMACIÓN IMPORTANTE PARA TRIMMOMATIC
+# ✂️ TRIMMOMATIC Y CORTE DE SINGLETOS
 
-ES MUY IMPORTARTE ESTA INFROMACIÓN PARA QUE CORRA BIEN EL TRIMOMATIC:
+- Los **singletos** afectan el ensamblaje → deben eliminarse  
+- Se usa **Trimmomatic (Java)**  
+- Se eliminan bases con calidad < 33  
 
-información importante de estas secuencias:
+### Resultados
 
-Name: ECOLI-MC (multi-cell)  
-Accession: ERR008613  
-Organism: E. coli K-12 MG1655  
-Type: Illumina paired-end  
-Reads: 2×100 bp  
-Insert size: ~215 bp  
-Coverage: ~600×
-
-<br>
+- **paired** → ambas lecturas pasan filtro  
+- **unpaired** → solo una pasa  
 
 ---
-<br>
 
-# Código Trimmomatic
+# ℹ️ INFORMACIÓN IMPORTANTE
 
-```#!/bin/bash
-#SBATCH -p normal #Particion (cola)
-#SBATCH -N 1 # Numero de nodos
-#SBATCH -n 2 # Numero de nucleos
-#SBATCH -t 0-00:5 # limite de tiempo (D-HH:MM)
-#SBATCH -o salida.out # Salida STDOUT
-#SBATCH -e error.err # Salida STDERR
-#SBATCH --mail-user=mariana.rozor@urosario.edu.co #Direccion e-mail a donde notificar el estado del trabajo
-#SBATCH --mail-type=ALL #Especifica que eventos notificar al correo (ALL, BEGIN, END, REQUEUE, FAIL)```
+Datos del experimento:
 
-```Module load java11```
+- Name: ECOLI-MC  
+- Accession: ERR008613  
+- Organism: *E. coli* K-12 MG1655  
+- Tipo: Illumina paired-end  
+- Reads: 2×100 bp  
+- Insert size: ~215 bp  
+- Coverage: ~600×  
 
-```java -jar /opt/ohpc/pub/apps/trimmomatic/0.38/bin/trimmomatic-0.38.jar PE \
+---
+
+# 🧪 Código Trimmomatic
+
+```bash
+#!/bin/bash
+#SBATCH -p normal
+#SBATCH -N 1
+#SBATCH -n 2
+#SBATCH -t 0-00:5
+#SBATCH -o salida.out
+#SBATCH -e error.err
+#SBATCH --mail-user=mariana.rozor@urosario.edu.co
+#SBATCH --mail-type=ALL
+
+module load java11
+
+java -jar /opt/ohpc/pub/apps/trimmomatic/0.38/bin/trimmomatic-0.38.jar PE \
 -phred33 \
 ERR008613_1.fastq ERR008613_2.fastq \
 R1_paired.fastq R1_unpaired.fastq \
@@ -193,79 +185,88 @@ R2_paired.fastq R2_unpaired.fastq \
 ILLUMINACLIP:/opt/ohpc/pub/apps/trimmomatic/0.38/bin/adapters/TruSeq3-PE.fa:2:30:10 \
 LEADING:3 TRAILING:3 \
 SLIDINGWINDOW:4:15 \
-MINLEN:36```
-
-<br>
+MINLEN:36
+```
 
 ---
-<br>
 
-# KMER DESPUÉS DEL CORTE
+# 🔄 KMERS DESPUÉS DEL CORTE
 
-```#!/bin/bash
-#SBATCH -p normal #Particion (cola)
-#SBATCH -N 1 # Numero de nodos
-#SBATCH -n 2 # Numero de nucleos
-#SBATCH -t 0-00:5 # limite de tiempo (D-HH:MM)
-#SBATCH -o salida.out # Salida STDOUT
-#SBATCH -e error.err # Salida STDERR
-#SBATCH --mail-user=mariana.rozor@urosario.edu.co #Direccion e-mail a donde notificar el estado del trabajo
-#SBATCH --mail-type=ALL #Especifica que eventos notificar al correo (ALL, BEGIN, END, REQUEUE, FAIL)```
+```bash
+#!/bin/bash
+#SBATCH -p normal
+#SBATCH -N 1
+#SBATCH -n 2
+#SBATCH -t 0-00:5
+#SBATCH -o salida.out
+#SBATCH -e error.err
+#SBATCH --mail-user=mariana.rozor@urosario.edu.co
+#SBATCH --mail-type=ALL
 
-```module load jellyfish ```
+module load jellyfish
 
-```jellyfish count -C -m 21 -s 100M -t 4 \
+jellyfish count -C -m 21 -s 100M -t 4 \
 R1_paired.fastq R2_paired.fastq \
 -o after.jf
-jellyfish histo before.jf > after.histo```
 
-<br>
-
----
-<br>
-
-# CÓDIGO PARA ENSAMBLAJE
-
-Importante usar el careful ya que  la idea es que se a cuidadoso que corte los singletos y bases de baja calidad es otra de termianr de limpiar
-
-```#!/bin/bash
-#SBATCH -p normal #Particion (cola)
-#SBATCH -N 1 # Numero de nodos
-#SBATCH -n 8 # Numero de nucleos
-#SBATCH -t 0-00:50 # limite de tiempo (D-HH:MM)
-#SBATCH -o salidaensamblaje.out # Salida STDOUT
-#SBATCH -e errorensamblaje.err # Salida STDERR
-#SBATCH --mail-user=mariana.rozor@urosario.edu.co #Direccion e-mail a donde notificar el estado del trabajo
-#SBATCH --mail-type=ALL #Especifica que eventos notificar al correo (ALL, BEGIN, END, REQUEUE, FAIL)```
-
-```module load spades```
-
-```spades.py --careful -1 R1_paired.fastq -2 R2_paired.fastq -o ecoli_illumina```
-
-<br>
+jellyfish histo after.jf > after.histo
+```
 
 ---
-<br>
 
-# TAREA QUAST
+# 🧩 ENSAMBLAJE (SPAdes)
 
-Tarea de calcular las estadisticas del ensamblaje.... usar el codigo y analizar los resultados:  
-Correr con salloc o con sbatch dependeindo si el cluster me da o no recursos  
+```bash
+#!/bin/bash
+#SBATCH -p normal
+#SBATCH -N 1
+#SBATCH -n 8
+#SBATCH -t 0-00:50
+#SBATCH -o salidaensamblaje.out
+#SBATCH -e errorensamblaje.err
+#SBATCH --mail-user=mariana.rozor@urosario.edu.co
+#SBATCH --mail-type=ALL
 
-`/datacnmat01/ciencias/appsbio/conda/pkgs/quast-5.2.0-py39pl5321h4e691d4_3/opt/quast-5.2.0/quast.py scaffolds.fasta -o quast_results`
+module load spades
 
-<br>
+spades.py --careful -1 R1_paired.fastq -2 R2_paired.fastq -o ecoli_illumina
+```
 
 ---
-<br>
 
-# ANÁLISIS ESTADÍSTICOS DE QUAST
+# 📊 QUAST (Evaluación del ensamblaje)
 
-Se genera una carpeta de quast y datodos los reportes se puee visualizar en html o en formato .txt  
-Se analiza:  
-Se analizan valores de contings  por la longitud de lo contings tener contig n mayores a 50mil es muy bueno en illumina, numero de scaffolf  
-GC% = 40 -50 % hasta 55 % es bueno  
-Los valores que se reportan son: # contings lontitud promedio de cpntigs,  
-N50: Al menos el 50 % de mi genoma tiene una longitud mayor a esa longitud de conting.  
-Al menos la mitad de mis contings tiene una longitud de ese valor N50  
-Dependiendo de los criterios que yo aplique puede generar cambios en el N50, puedo deir la longitud minima del los contings a emplear pero eso varia segun lo que yo quiera porque si hago lvalores alto puedo perder información.
+```
+/datacnmat01/ciencias/appsbio/conda/pkgs/quast-5.2.0-py39pl5321h4e691d4_3/opt/quast-5.2.0/quast.py scaffolds.fasta -o quast_results
+```
+
+- Ejecutar con `salloc` o `sbatch`
+
+---
+
+# 📈 ANÁLISIS DE RESULTADOS (QUAST)
+
+Se genera:
+
+- Carpeta con reportes
+- Archivos `.html` y `.txt`
+
+### Métricas importantes
+
+- Número de contigs  
+- Longitud promedio  
+- Número de scaffolds  
+- **GC%** → 40–55% (esperado)  
+
+### 🔑 N50
+
+- Longitud tal que el 50% del genoma está en contigs ≥ ese valor  
+- Indica calidad del ensamblaje  
+
+### Interpretación
+
+- Contigs >50,000 bp → buen ensamblaje (Illumina)  
+- Ajustar filtros cambia N50  
+- Valores altos pueden perder información  
+
+---
