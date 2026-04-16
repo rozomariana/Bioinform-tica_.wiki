@@ -1,10 +1,10 @@
-# 📊 Análisis en R + HPC + Visualización de Supervivencia
+# 📊 Análisis de datos en R: limpieza, visualización y exportación
 
 ---
 
-# 🧠 1. Buenas prácticas en R: uso de funciones
+# 🧠 1. Limpieza de datos con funciones
 
-## ❌ Forma menos eficiente (filtrar directo)
+## ❌ Forma inicial (menos reutilizable)
 
 ```r
 rmindeter <- function(frecuencia){
@@ -15,11 +15,19 @@ rmindeter <- function(frecuencia){
 frecuencias_limpias <- lapply(frecuencias, rmindeter)
 ```
 
+### 🔎 ¿Qué hace este código?
+- Elimina filas donde `Var1 == "Indeterminado"`
+- Se aplica a una lista de dataframes (`frecuencias`) usando `lapply`
+
 ---
 
-## ✅ Forma correcta (función reutilizable)
+## ⚠️ Problema conceptual
 
-👉 La idea de una función es reutilizarla en diferentes contextos
+👉 Primero se creó la lógica directamente dentro de la función sin pensar en reutilización  
+
+---
+
+## ✅ Forma correcta (buena práctica)
 
 ```r
 filtrar <- function(x){
@@ -30,10 +38,10 @@ filtrar <- function(x){
 frecuencias_limpias <- lapply(frecuencias, filtrar)
 ```
 
-✔ Ventajas:
-- Código reutilizable  
-- Más limpio  
-- Más fácil de mantener  
+### ✔ ¿Por qué es mejor?
+- Función genérica reutilizable  
+- Más clara  
+- Se puede aplicar a otros datasets  
 
 ---
 
@@ -43,12 +51,13 @@ frecuencias_limpias <- lapply(frecuencias, filtrar)
 x <- matrix(rnorm(30), nrow = 5, ncol = 6)
 ```
 
-- `rnorm()` → genera datos con distribución normal  
-- `matrix()` → organiza en matriz  
+### 🔎 ¿Qué hace?
+- `rnorm(30)` → genera 30 valores aleatorios (distribución normal)
+- `matrix()` → organiza los datos en una matriz 5x6  
 
 ---
 
-# 💾 3. Exportar datos a archivo
+# 💾 3. Exportar resultados a archivo
 
 ```r
 sink('Basededatosd_human.txt')
@@ -56,19 +65,23 @@ print(x)
 sink()
 ```
 
-✔ `sink()` redirige la salida de R a un archivo  
+### 🔎 ¿Qué hace?
+- Redirige la salida de R a un archivo `.txt`
+- Todo lo que se imprima se guarda ahí  
 
 ---
 
-# 🎨 4. Mejora de gráficos con ggplot2
-
-## Tema personalizado
+# 🎨 4. Personalización de gráficos
 
 ```r
 mynamestheme <- theme(
   plot.title = element_text(size = 16, hjust = 0.5)
 )
 ```
+
+### 🔎 ¿Qué hace?
+- Centra el título (`hjust = 0.5`)
+- Aumenta el tamaño del texto  
 
 ---
 
@@ -134,18 +147,29 @@ dev.off()
 
 ---
 
-# 🔗 6. Integración de datos
+# ⚠️ IMPORTANTE (MUY COMÚN)
 
-## Merge de tablas
+- ✔ Usar `print()` dentro de `pdf()`  
+- ✔ Cerrar con `dev.off()`  
+
+👉 Si no haces esto → el archivo queda vacío  
+
+---
+
+# 🔗 6. Integración de datos
 
 ```r
 table_28 <- merge(table_28_20, table_28_25, by = "Age", all.x = TRUE)
 table_28_all <- merge(table_28, table_28_30, by = "Age", all.x = TRUE)
 ```
 
+### 🔎 ¿Qué hace?
+- Une tablas por la variable `Age`
+- `all.x = TRUE` → mantiene todos los datos del primer dataset  
+
 ---
 
-## Transformación a formato largo
+# 🔄 7. Transformación a formato largo
 
 ```r
 library(dplyr)
@@ -158,9 +182,13 @@ df_sr <- table_28_all %>%
 head(df_sr)
 ```
 
+### 🔎 ¿Qué hace?
+- Convierte datos de formato ancho → largo  
+- Necesario para `ggplot`  
+
 ---
 
-# 📊 7. Gráfico comparativo
+# 📊 8. Gráfico comparativo de tratamientos
 
 ```r
 pdf("supervivencia_tratamientos.pdf")
@@ -179,42 +207,7 @@ dev.off()
 
 ---
 
-# 📦 8. Carga de módulos en HPC (si aplica)
-
-```bash
-module load R
-module load gcc
-```
-
-👉 Dependiendo del cluster también puede ser:
-
-```bash
-module load R/4.2.0
-```
-
----
-
-# 🚀 9. Ejecución en cluster (SLURM)
-
-## Script ejemplo
-
-```bash
-#!/bin/bash
-#SBATCH -p normal
-#SBATCH -N 1
-#SBATCH -n 2
-#SBATCH -t 0-00:10
-#SBATCH -o salida_R.out
-#SBATCH -e error_R.err
-
-module load R
-
-Rscript analisis_supervivencia.R
-```
-
----
-
-# 📂 10. Descargar resultados desde el cluster
+# 📂 9. Descarga de resultados desde HPC
 
 ```bash
 scp -i bio.pt.pem -P 53841 \
@@ -236,32 +229,22 @@ bio.pt@loginpub-hpc.urosario.edu.co:/home/bio.pt/data/marianarozor/clases/4/supe
 
 ---
 
-# ⚠️ Errores comunes y soluciones
+# 🧠 10. Flujo completo del análisis
 
-- ❌ No usar `print()` dentro de `pdf()` → el gráfico no se guarda  
-- ❌ No cerrar `dev.off()` → archivo corrupto  
-- ❌ No cargar librerías (`ggplot2`, `dplyr`, `tidyr`)  
-- ❌ Nombres de columnas incorrectos  
-
----
-
-# 🧠 Conceptos clave
-
-- **Formato wide vs long** → importante para ggplot  
-- **Reproducibilidad** → scripts + funciones  
-- **Automatización** → uso de SLURM  
-- **Visualización** → clave para interpretación biológica  
-
----
-
-# 🎯 Flujo completo del análisis
-
-1. Limpieza de datos (funciones en R)  
-2. Generación o carga de datos  
+1. Limpieza de datos (funciones)  
+2. Generación / carga de datos  
 3. Análisis  
-4. Visualización (ggplot2)  
-5. Exportación (PDF)  
-6. Ejecución en cluster (SLURM)  
-7. Descarga de resultados  
+4. Visualización  
+5. Exportación a PDF  
+6. Transferencia desde HPC  
+
+---
+
+# 🚀 Conclusión
+
+- Las funciones permiten reutilizar código  
+- `ggplot2` facilita visualización clara  
+- El uso de HPC permite escalar análisis  
+- Exportar correctamente evita errores comunes  
 
 ---
