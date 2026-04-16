@@ -9,7 +9,9 @@ Para cambiar una palabra por otra en Atom, utiliza el panel **"Buscar y reemplaz
 ```
 Alt Gr + tecla ^
 ```
-
+```
+Alt Gr + tecla \
+```
 ### Expresiones
 
 **Find All:**
