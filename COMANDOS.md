@@ -107,3 +107,274 @@ seq | Genera secuencias numéricas. | seq 2 2 10 | Genera números del 2 al 10 d
 </body>
 
 </html>
+
+
+
+
+
+
+
+
+
+
+
+# 🧬 UNIX PARA BIOINFORMÁTICA – APUNTES COMPLETOS (PARCIAL)
+
+---
+
+# 🔽 DESCARGA DE ARCHIVOS (wget / curl)
+
+## wget
+Descarga directa desde URL:
+
+wget https://raw.githubusercontent.com/vsbuffalo/bds-files/master/chapter-07-unix-data-tools/Mus_musculus.GRCm38.75_chr1.bed
+
+## curl
+Descarga y guarda con nombre:
+
+curl -O https://raw.githubusercontent.com/vsbuffalo/bds-files/master/chapter-07-unix-data-tools/Mus_musculus.GRCm38.75_chr1.bed
+
+# Explicación
+- wget descarga automáticamente
+- curl necesita -O para guardar archivo
+
+---
+
+# 📊 INFORMACIÓN DE ARCHIVOS
+
+## Número de líneas
+wc -l Mus_musculus.GRCm38.75_chr1.bed
+
+## Tamaño en bytes
+wc -c Mus_musculus.GRCm38.75_chr1.bed
+
+## Ver archivo
+head Mus_musculus.GRCm38.75_chr1.bed
+tail Mus_musculus.GRCm38.75_chr1.bed
+
+---
+
+# 📑 COLUMNAS (awk)
+
+## Número de columnas
+awk -F "\t" '{print NF; exit}' Mus_musculus.GRCm38.75_chr1.bed
+
+# Explicación
+- -F "\t" → separador tab
+- NF → número de columnas
+
+---
+
+# 📂 ARCHIVO GBIF
+
+## Descargar
+wget https://raw.githubusercontent.com/paula-torres/Bioinfo_UR/refs/heads/main/files/gbif_ocurrences.csv
+
+## Columnas
+awk -F "," '{print NF; exit}' gbif_ocurrences.csv
+
+## Filas
+wc -l gbif_ocurrences.csv
+
+---
+
+# ✂️ CUT (SELECCIÓN DE COLUMNAS)
+
+## Seleccionar columnas específicas
+cut -d "," -f 10,17,18 gbif_ocurrences.csv
+
+## Solo primera fila
+cut -d "," -f 10,17,18 gbif_ocurrences.csv | head -1
+
+# Explicación
+- -d → delimitador
+- -f → columnas
+
+---
+
+# 🔍 GREP (BÚSQUEDA)
+
+## Descargar fasta
+wget https://raw.githubusercontent.com/paula-torres/Bioinfo_UR/refs/heads/main/files/gasteracantha.fasta
+
+## Encabezados fasta
+grep "^>" gasteracantha.fasta
+
+## Secuencias (sin encabezado)
+grep -v "^>" gasteracantha.fasta
+
+## Buscar patrón en múltiples archivos
+grep "ATTGGAA" *.fa
+
+---
+
+# 🔎 GREP AVANZADO
+
+## Extraer secuencia completa (header + secuencia)
+grep -A 9 "SEQ105" gasteracantha.fasta
+
+## Expresiones regulares
+grep -A 9 "SEQ10[0-9]" gasteracantha.fasta
+
+## Varias opciones (OR)
+grep -A 9 -E "SEQ20|SEQ90" gasteracantha.fasta
+
+## Contar secuencias
+grep -c "^>" gasteracantha.fasta
+
+---
+
+# 🧠 AWK (ANÁLISIS)
+
+## Primera columna
+awk '{print $1}' gbif_ocurrences.csv
+
+## Seleccionar columnas
+awk '{print $2 "\t" $3}' example.bed
+
+## Filtro lógico
+awk '$3 - $2 > 15' example.bed
+
+## Condición AND
+awk '$1 ~ /chr1/ && $3 - $2 > 10' example.bed
+
+## NOT (excluir chr1)
+awk '$1 !~ /chr1/' example.bed
+
+## OR (chr2 o chr3)
+awk '$1 ~ /chr2|chr3/' example.bed
+
+---
+
+# 🧬 FASTA EN UNA SOLA LÍNEA
+
+awk '/^>/ {printf("\n%s\n",$0); next} {printf("%s",$0)} END {printf("\n")}' archivo.fasta
+
+# Explicación
+Convierte secuencias multilínea a una sola línea
+
+---
+
+# 📊 PROMEDIOS (BEGIN / END)
+
+awk 'BEGIN{ s=0 } { s+=($3-$2) } END{ print s/NR }' example.bed
+
+# Explicación
+- BEGIN → antes de leer
+- END → después
+- NR → número de filas
+
+---
+
+# 📍 EXTRAER FILAS
+
+## Filas 2 a 4
+awk 'NR>=2 && NR<=4' example.bed
+
+---
+
+# ✏️ SED (EDICIÓN)
+
+## Reemplazo simple
+sed 's/chr/cromosoma/' example.bed
+
+## Reemplazo global
+sed 's/chr/cromosoma/g' example.bed
+
+## Ignorar mayúsculas
+sed 's/chr/cromosoma/gi' example.bed
+
+---
+
+# 🧬 SED + REGEX
+
+echo "chr1:28427874-28425431" | sed -E 's/^(chr[^:]+):([0-9]+)-([0-9]+)/\1 \2 \3/'
+
+# Explicación
+Divide en:
+- cromosoma
+- inicio
+- fin
+
+---
+
+# 🔁 VARIABLES Y LOOPS (BASH)
+
+## Variable
+variable=85
+echo $variable
+
+## Uso en texto
+echo "Edad: $variable"
+
+---
+
+## FOR LOOP
+
+count=$(seq 2 2 10)
+
+for i in $count; do
+ echo $i > file_$i.txt
+done
+
+# Explicación
+Crea archivos file_2.txt, file_4.txt, etc.
+
+---
+
+# 🧬 EXTRAER FASTA POR NOMBRE
+
+## Método 1 (archivo)
+grep -o "SEQ9[5-9]" gasteracantha.fasta > nombres_seq.txt
+
+for i in $(cat nombres_seq.txt); do
+ grep -A9 $i gasteracantha.fasta > "$i.txt"
+done
+
+## Método 2 (variable)
+nombres=$(grep -o "SEQ9[5-9]" gasteracantha.fasta)
+
+for i in $nombres; do
+ grep -A9 $i gasteracantha.fasta > "$i.txt"
+done
+
+# Explicación
+- grep -o → solo coincidencias
+- loop → extrae secuencias individuales
+
+---
+
+# 📌 COSAS CLAVE PARA EL PARCIAL
+
+FASTA:
+grep "^>" archivo.fasta | wc -l
+
+LONGITUD:
+awk suma longitudes
+
+COLUMNAS:
+awk -F
+
+FILTRAR:
+grep / awk
+
+REEMPLAZAR:
+sed
+
+DESCARGAR:
+wget / curl
+
+AUTOMATIZAR:
+for loops
+
+---
+
+# 🎯 LÓGICA DE EXAMEN
+
+Si ves:
+FASTA → grep "^>"
+columnas → awk -F
+filtrar → grep / awk
+editar → sed
+descargar → wget / curl
+automatizar → for
