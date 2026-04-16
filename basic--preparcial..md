@@ -30,6 +30,143 @@ __
 ```
 
 ---
+# COMANDOS BÁSICOS BIOINFORMÁTICA (PARCIAL)
+
+## Descargar archivos con SCP
+
+### Fuera de la universidad
+
+scp -i bio.pt.pem -P 53841 bio.pt@loginpub-hpc.urosario.edu.co:/ruta/del/archivo /ruta/local/de/destino
+
+### Dentro de la universidad
+
+scp -i bio.pt.pem -P 37022 bio.pt@login01-hpc.urosario.edu.co:/ruta/del/archivo /ruta/local/de/destino
+
+---
+
+## Subir archivos al cluster
+
+scp -i bio.pt.pem -P 53841 archivo.txt bio.pt@loginpub-hpc.urosario.edu.co:/ruta/destino
+
+---
+
+## Subir carpeta
+
+scp -i bio.pt.pem -P 53841 -r carpeta/ bio.pt@loginpub-hpc.urosario.edu.co:/ruta/destino
+
+---
+
+## Descargar carpeta
+
+scp -i bio.pt.pem -P 53841 -r bio.pt@loginpub-hpc.urosario.edu.co:/ruta/carpeta /ruta/local
+
+---
+
+## Comandos básicos
+
+ls
+pwd
+cd carpeta/
+mkdir carpeta
+rm archivo.txt
+rm -r carpeta/
+
+---
+
+## Contar líneas
+
+wc -l archivo.txt
+
+---
+
+## Ver archivo
+
+head archivo.txt
+tail archivo.txt
+
+---
+
+## Buscar texto
+
+grep "texto" archivo.txt
+
+---
+
+## FASTA
+
+### Contar secuencias
+
+grep "^>" archivo.fasta | wc -l
+
+---
+
+### Ver encabezados
+
+grep "^>" archivo.fasta
+
+---
+
+### Obtener solo secuencias
+
+grep -v "^>" archivo.fasta
+
+---
+
+### Longitud total
+
+grep -v "^>" archivo.fasta | wc -c
+
+---
+
+### Longitud por secuencia
+
+awk '/^>/ {if (l) print l; l=0; next} {l+=length($0)} END {print l}' archivo.fasta
+
+---
+
+### Longitud máxima
+
+awk '/^>/ {if (l) print l; l=0; next} {l+=length($0)} END {print l}' archivo.fasta | sort -nr | head -1
+
+---
+
+## Pasar secuencias a una sola línea
+
+awk '/^>/ {printf("\n%s\n",$0); next} {printf("%s",$0)} END {printf("\n")}' archivo.fasta
+
+---
+
+## Concatenar archivos
+
+cat archivo1.fasta archivo2.fasta > combinado.fasta
+
+---
+
+## Ordenar
+
+sort archivo.txt
+sort -nr archivo.txt
+
+---
+
+## Eliminar duplicados
+
+sort archivo.txt | uniq
+
+---
+
+## Reemplazar texto
+
+sed 's/viejo/nuevo/g' archivo.txt
+
+---
+
+## Pipes
+
+grep "^>" archivo.fasta | wc -l
+
+
+PRE-PARCIAL 
 
 # 🧬 BLAST - Creación de bases de datos
 
