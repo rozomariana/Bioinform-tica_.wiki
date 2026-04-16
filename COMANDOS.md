@@ -359,22 +359,22 @@ FILTRAR:
 grep / awk
 
 REEMPLAZAR:
-sed
+# sed
 
-DESCARGAR:
-wget / curl
+# DESCARGAR:
+# wget / curl
 
-AUTOMATIZAR:
-for loops
+# AUTOMATIZAR:
+# for loops
 
----
+# ---
 
-# 🎯 LÓGICA DE EXAMEN
+# # 🎯 LÓGICA DE EXAMEN
 
-Si ves:
-FASTA → grep "^>"
-columnas → awk -F
-filtrar → grep / awk
-editar → sed
-descargar → wget / curl
-automatizar → for
+# Si ves:
+# FASTA → grep "^>"
+# columnas → awk -F
+# filtrar → grep / awk
+# editar → sed
+# descargar → wget / curl
+# automatizar → for
