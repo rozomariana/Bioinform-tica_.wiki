@@ -1,32 +1,21 @@
-# 🧬 POLISHING DE GENOMAS (PacBio + Illumina)
+# 🧬 POLISHING DE GENOMA (PacBio + Illumina)
 # ============================================================
 # OBJETIVO:
-# Corregir errores del ensamblaje generado con lecturas largas (PacBio/HiFi)
-# usando lecturas cortas de alta precisión (Illumina).
+# Corregir errores de un ensamblaje (PacBio/HiFi) usando lecturas Illumina.
 #
-# IDEA CLAVE:
-# El ensamblaje = borrador
-# Illumina = corrector ortográfico
+# IDEA:
+# - Ensamblaje = borrador
+# - Illumina = corrector de alta precisión
 #
 # PROBLEMA:
-# PacBio introduce errores (especialmente indels en homopolímeros)
-# Illumina permite corregirlos mediante consenso
-
-
-# ============================================================
-# FLUJO GENERAL
-# 1. Indexación del genoma
-# 2. Mapeo de lecturas Illumina
-# 3. Procesamiento del alineamiento (SAM → BAM → SORT → INDEX)
-# 4. Polishing con Pilon
-# 5. Evaluación con QUAST
-# ============================================================
+# PacBio introduce errores (especialmente indels en homopolímeros).
+# Illumina permite corregirlos mediante alineamiento y consenso.
 
 
 # ============================================================
 # 1. INDEXACIÓN DEL GENOMA
 # ============================================================
-#!/bin/bash 
+#!/bin/bash
 #SBATCH -p normal
 #SBATCH -N 1
 #SBATCH -n 8
@@ -38,12 +27,11 @@ module load bwa
 bwa index assembly.fasta
 
 # EXPLICACIÓN:
-# Este paso prepara el genoma para que bwa pueda buscar rápidamente coincidencias.
-# Sin indexación, el alineamiento sería extremadamente lento.
+# Prepara el genoma para que bwa pueda buscar coincidencias rápidamente.
 
 # PARÁMETROS CLAVE:
-# bwa index → crea archivos auxiliares (.bwt, .pac, etc.)
-# assembly.fasta → genoma ensamblado (input principal)
+# bwa index → crea índices del genoma
+# assembly.fasta → ensamblaje (input)
 
 
 # ============================================================
@@ -61,14 +49,13 @@ module load bwa
 bwa mem -t 8 assembly.fasta R1_paired.fastq R2_paired.fastq > aln.sam
 
 # EXPLICACIÓN:
-# Alinea las lecturas Illumina contra el ensamblaje.
-# Esto permite saber qué base de Illumina corresponde a qué posición del genoma.
+# Alinea lecturas Illumina contra el ensamblaje para ubicar cada read en el genoma.
 
 # PARÁMETROS CLAVE:
-# -t 8 → número de núcleos (acelera el proceso)
-# assembly.fasta → referencia (genoma a corregir)
+# -t 8 → número de núcleos
+# assembly.fasta → referencia
 # R1 / R2 → lecturas paired-end
-# aln.sam → archivo de salida (texto grande, no eficiente)
+# aln.sam → archivo de salida
 
 
 # ============================================================
@@ -85,18 +72,18 @@ bwa mem -t 8 assembly.fasta R1_paired.fastq R2_paired.fastq > aln.sam
 module load samtools
 
 samtools view -S -b aln.sam > aln.bam
-# Convierte SAM (texto) → BAM (binario, más eficiente)
+# Convierte SAM (texto) → BAM (binario)
 
 samtools sort aln.bam -o aln_sorted.bam
-# Ordena el BAM por posición genómica (requisito para análisis posteriores)
+# Ordena por posición genómica
 
 samtools index aln_sorted.bam
-# Crea índice para acceso rápido por coordenadas
+# Indexa el BAM para acceso rápido
 
 # PARÁMETROS CLAVE:
 # view → conversión de formato
-# sort → organización del archivo
-# index → acceso eficiente
+# sort → ordenamiento
+# index → indexación
 
 
 # ============================================================
@@ -120,17 +107,16 @@ java -jar pilon-1.24.jar \
   --changes --vcf
 
 # EXPLICACIÓN:
-# Pilon compara el ensamblaje con las lecturas alineadas.
-# Si muchas lecturas Illumina indican una base diferente,
-# Pilon corrige esa posición en el genoma.
+# Pilon compara el ensamblaje con las lecturas Illumina alineadas.
+# Si muchas lecturas indican una base distinta, corrige esa posición.
 
 # PARÁMETROS CLAVE:
 # --genome → ensamblaje original (borrador)
-# --frags → BAM ordenado con lecturas alineadas
-# --output → nombre del genoma corregido
-# --outdir → carpeta de resultados
-# --changes → lista detallada de cambios realizados
-# --vcf → variantes detectadas (SNPs, indels)
+# --frags → BAM ordenado
+# --output → nombre del archivo corregido
+# --outdir → carpeta de salida
+# --changes → lista de cambios realizados
+# --vcf → variantes detectadas
 
 
 # ============================================================
@@ -147,10 +133,10 @@ java -jar pilon-1.24.jar \
 quast.py genoma_pilon.fasta -o quast_results
 
 # EXPLICACIÓN:
-# Permite comparar calidad antes vs después del polishing.
+# Evalúa la calidad del ensamblaje antes vs después del polishing.
 
 # MÉTRICAS IMPORTANTES:
-# N50 → tamaño de contigs (continuidad)
+# N50 → continuidad del ensamblaje
 # número de contigs → fragmentación
 # errores por 100 kb → precisión
 
@@ -187,18 +173,18 @@ quast.py genoma_pilon_hifi.fasta -o quast_results
 # ============================================================
 
 # RESULTADOS ESPERADOS:
-# ↓ errores por 100 kb → mejora real del ensamblaje
+# ↓ errores por 100 kb → mejora real
 # ↑ precisión de bases
-# N50 puede cambiar o mantenerse igual (depende del tipo de corrección)
+# N50 puede cambiar o no
 
 # ITERACIONES:
-# Se recomienda ejecutar Pilon 2–3 veces:
-# - Primera ronda → corrige errores grandes
-# - Segunda → refinamiento
-# - Tercera → mejoras marginales
+# Recomendado ejecutar Pilon 2–3 veces
+# - 1ª corrige errores grandes
+# - 2ª refinamiento
+# - 3ª mejoras marginales
 
-# Detener cuando QUAST deje de mostrar mejoras claras
+# Detener cuando QUAST deje de mejorar
 
 # IDEA FINAL:
-# El polishing NO cambia la estructura global del genoma
-# → solo mejora la precisión base por base
+# El polishing NO cambia la estructura del genoma,
+# solo mejora la precisión base por base.
