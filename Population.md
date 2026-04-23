@@ -1,6 +1,10 @@
+ENTEDER LO QUE SE HACE ANTES PERO QUE NO HICIMSO EN CLASE ELLA HABL DE INDEXA Y MAPEAR PERO LUEGO QUE SE USARON OTOS PROGARMAS QPERI  JO ENTIENDO COMO TOCA ACTULZIAR ESOS APUTES PORQUE CUANDO DEBA HACERLO DEBO SABER QUE SE HACIA ANTES
+
+
 1) 
 (base) [bio.pt@caldas01 genoma_denovo]$ cat stack.sh
-#!/bin/bash
+
+``#!/bin/bash
 #SBATCH -p dev
 #SBATCH -N 1
 #SBATCH -n 4
@@ -8,14 +12,15 @@
 #SBATCH -o salida.out
 #SBATCH -e error.err
 #SBATCH --mail-user=mariana.rozor@urosario.edu.co
-#SBATCH --mail-type=ALL
+#SBATCH --mail-type=ALL``
 
-module load stacks
-tsv2bam -P ./input_data -M map_population.txt -t 4
+``module load stacks
+tsv2bam -P ./input_data -M map_population.txt -t 4``
 
 2) 
 (base) [bio.pt@caldas01 genoma_denovo]$ cat gstacks.sh
-#!/bin/bash
+
+``#!/bin/bash
 #SBATCH -p dev
 #SBATCH -N 1
 #SBATCH -n 4
@@ -23,9 +28,9 @@ tsv2bam -P ./input_data -M map_population.txt -t 4
 #SBATCH -o salida1.out
 #SBATCH -e error1.err
 #SBATCH --mail-user=mariana.rozor@urosario.edu.co
-#SBATCH --mail-type=ALL
+#SBATCH --mail-type=ALL``
 
-gstacks -P ./input_data/ -M map_population.txt -t 4
+``gstacks -P ./input_data/ -M map_population.txt -t 4``
 
 
 3)
