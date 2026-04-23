@@ -78,5 +78,9 @@ Parámetros:
 --vcf = output SNPs y haplotipos en Variant Call Format (VCF).
 
 
+IMPORTANTE REVISAR EÑ SUMARI LOS VALORES DE FYS T LOS HAPLOTIPOS Y EL SUMSTASTS
+<img width="842" height="118" alt="image" src="https://github.com/user-attachments/assets/87fb31a3-1084-4f8a-9df2-ecd58d54e3f9" />
+
+
 <img width="591" height="250" alt="image" src="https://github.com/user-attachments/assets/5ce2204c-112f-4417-9e45-76742d2d24fe" />
 Análisis: 
