@@ -305,3 +305,5 @@ dev.off()
 # - populations.hapstats.tsv, populations.haplotypes.tsv : Estadísticas de haplotipos
 # - populations.log, populations.log.distribs : Logs de populations
 
+
+Existen diversas técnicas de ordenación según la naturaleza de los datos. El PCA se basa exclusivamente en datos y secuencias (como archivos VCF) para reducir la dimensionalidad y capturar la mayor varianza posible. El PCoA, en cambio, trabaja a partir de matrices de distancia o disimilitud (como matrices de $F_{ST}$), permitiendo métricas más flexibles. Por su parte, el DAPC está diseñado para maximizar las diferencias entre grupos predefinidos mediante una transformación previa por PCA, siendo muy útil para identificar estructuras poblacionales. Finalmente, el NMDS es un método no métrico que preserva el orden de rango de las disimilitudes, siendo ideal para datos ecológicos complejos donde las relaciones no son lineales.
