@@ -39,3 +39,22 @@ wget [PEGAR_AQUÍ_EL_LINK_QUE_COPIASTE]
 * **RefSeq:** Es la versión curada y revisada por el NCBI. Siempre prefiérela sobre *GenBank* si vas a hacer expresión diferencial.
 
 ¿Lograste encontrar el enlace de la anotación (`.gtf.gz`) haciendo clic derecho en el directorio FTP?
+
+
+
+
+
+
+
+
+Esto que estás viendo es la configuración de las particiones del cluster Slurm, que son básicamente las “colas” donde puedes enviar trabajos. Cada partición tiene nodos (computadores completos) y cada nodo tiene CPUs, que son los procesadores que ejecutan tus programas como HISAT2 o SAMtools.
+
+La partición normal es la principal del cluster y la más grande. Tiene 6 nodos llamados thanatos-1-[3-5,7-9] y en total 192 CPUs. Una CPU es la unidad básica de procesamiento, como “cerebros” del computador que ejecutan instrucciones. Esta partición es la que se usa por defecto (Default=YES) y está pensada para trabajos grandes y completos, como análisis de genomas o RNA-seq completos. Permite correr trabajos muy largos porque su tiempo máximo es de 90 días.
+
+La partición gpu tiene un solo nodo (thanatos-1-6) con 32 CPUs. Aquí además hay GPU, que es un tipo de procesador especial distinto a la CPU. Mientras la CPU hace cálculos generales, la GPU está diseñada para hacer muchos cálculos simples al mismo tiempo, lo que la hace útil para inteligencia artificial o modelos complejos. Sin embargo, en análisis como alineamiento de secuencias normalmente no se usa GPU, sino CPU. Esta partición permite trabajos de hasta 35 días.
+
+La partición dev tiene 2 nodos (thanatos-1-1 y thanatos-1-2) con un total de 64 CPUs. Es una partición de desarrollo o pruebas, donde se ejecutan trabajos pequeños para verificar que los scripts funcionan antes de correrlos en normal. También usa CPU, igual que las otras particiones, pero está pensada para experimentación y no para producción. Su tiempo máximo es de 36 días.
+
+En resumen, las CPUs son los procesadores que ejecutan tus análisis, las GPUs son procesadores especiales para cálculos masivos en paralelo, y los nodos son los computadores donde están esas CPUs. La partición normal es para trabajos grandes, dev para pruebas y gpu para tareas especializadas.
+
+scontrol show partition
