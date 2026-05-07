@@ -121,3 +121,19 @@ Cálculo de estadísticas básicas (N50, número de contigs) del archivo `Trinit
 
 **Ruta de trabajo final:**
 `cd /home/bio.pt/data/marianarozor/clases/transcriptomica/rnaseq_reads/trimmed_reads/trinity_out`
+
+
+------------CLASE 2:
+GTF
+ ↓
+extraer splice sites y exones
+ ↓
+crear índice HISAT2
+ ↓
+mapear reads RNA-seq
+ ↓
+obtener SAM
+ ↓
+convertir a BAM ordenado
+ ↓
+análisis downstream
