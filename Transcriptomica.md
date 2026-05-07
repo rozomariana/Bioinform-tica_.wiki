@@ -358,3 +358,6 @@ debo analisasr :
 resumen_aln.txt o los resultados del for después del alineamiento usando los bam
 y los 3 graficoss.odf que descarge
 #Los archivos eesta  en este repositorio ya subidos para anlizarlos
+
+<img width="526" height="176" alt="image" src="https://github.com/user-attachments/assets/cd4237ad-219e-4bba-b5c9-e57d58a34c9c" />
+
