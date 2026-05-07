@@ -245,7 +245,7 @@ echo "GeneID UHR_Rep1 UHR_Rep2 UHR_Rep3 HBR_Rep1 HBR_Rep2 HBR_Rep3" > header.txt
 cat header.txt gene_read_counts_table_all.tsv > head_gene_read_counts_table_all.tsv
 head -n -5 head_gene_read_counts_table_all.tsv > final_gene_read_counts_table_all.tsv
 
-
+el anterior es un head inverso estan quitando las ultimas 5 lineas....(no tienen comteos de genes) en la anterior tabla sale el gen y en las columnas la cantidad de vez que s eencontro por muestra.... entonces me idica cual es estan mas un tratamiento que en otro... pero se debe normalizar... para garntizar que no es porque se secuencio mas vez ... sino porque  de verdad esta sobre expresnadose 
 
 # 8. CONCLUSIÓN SIMPLE
 Error: falta índice .bai
@@ -276,6 +276,7 @@ row.names(x) <- x$GeneID
 
 x1 <- subset(x, select=-GeneID)
 
+#Seleciona la columna genId que vhabia usado para que quedaran los genes por fila... por eso con select lo quito
 x1[] <- lapply(x1, as.numeric)
 
 x <- as.matrix(x1)
@@ -295,17 +296,14 @@ y <- calcNormFactors(y)
 y <- estimateDisp(y, design)
 
 fit <- glmFit(y, design)
-
+#Se coloca cque con que estoy comaparando y las muestras a cual tratamiento pertenece.
 my.contrasts <- makeContrasts(HBR_UHR=HBR-UHR, levels=design)
-
 qlf <- glmLRT(fit, contrast=my.contrasts[,"HBR_UHR"])
-
 summary(decideTests(qlf, p.value=0.05))
 
+#IMPORTANTE EL ORDEN DE LA COMPARACIÓN EJMPLO SANO CONTRA CANCERIGENO IMPORTANTE SABER CULA ES LE TRATAMIENTO COMO PRIMER TRATMIENTO PORQUE LO QUE ME DA LA TABAL ES LO QUE SE DSOBRE EXPRESA  NO EN EL SANO SINO EN E SIGUEINTE OSEA EL ENFERMO... ENTOMVCES DEBO PENSSAR COMO COLOCO ESTO PARA SABER 
 topTags(qlf)
-
 points <- 23
-
 colors <- c("red","blue")
 
 pdf("plotMDS_2.pdf")
@@ -361,3 +359,45 @@ y los 3 graficoss.odf que descarge
 
 <img width="526" height="176" alt="image" src="https://github.com/user-attachments/assets/cd4237ad-219e-4bba-b5c9-e57d58a34c9c" />
 
+
+#Expliacion de la profe.
+
+1. Si se corre sin gtf ose asin crera las pisiciones de splisin y de exones igual tiende a  salir bien
+2. aln.txt me indica cuanto de mim  juestras ese alinuo o no contra el genoma de referencias.
+3. cuando hacemos un mapeo es ideal mayor al 90 % porque menos se esta esta perdiedno infomacion
+4. CONTEOS: Identifico la cantidad de genes que tengo, en cada tratamiento mas cantidad del gen indica que se esta sbre expresando 
+que pasa en el casp de que no tengo bradizoitos 0 dpi... o seria los taquizoitos el control?? porque el programa no copara contra mi control para saber si relamente se esta sobre expresando o no? o si esun estado normal del parasito??'
+
+1. ¿Quién es el control?Tu control es el 28 dpi (Estado Crónico Temprano).Vas a comparar al "viejo" contra el "joven":Control (Referencia): 28 dpi.Tratamiento: 120 dpi (Estado Crónico Tardío).2. ¿Qué te va a decir el programa?El programa va a buscar qué genes cambian en esos 92 días de diferencia. No estás comparando taquizoíto vs. bradizoíto, estás comparando Bradizoíto vs. Bradizoíto.Sobre-expresados (en 120 dpi): Son genes que el parásito necesita para la supervivencia a largo plazo, latencia profunda o para resistir al sistema inmune durante meses.Sub-expresados (en 120 dpi): Son genes que quizás eran importantes al principio de la cronicidad (día 28), pero que el parásito ya no necesita cuando el quiste está totalmente maduro y "dormido" en el día 120.
+
+
+Se normaliza por muestra.
+RPKM: normaliza po lecturas
+fragmentos
+
+trasncricopnes (kilobases)
+
+
+
+ANALISIS:
+<img width="650" height="589" alt="image" src="https://github.com/user-attachments/assets/1c639af6-425e-410d-bf7e-be609c6042fc" />
+Se estima con un valor algoritmoco con p vlor menos a 0,005 tiene un color difernte y los que tiene un lod fold change masyo a 2 sob  que estan en ronojo pweor los que estan en la izquierda esta apagados y lso que estan a la derecha  lo que esta apa 
+si comaparo sano vz sano lo que sale de la comparcion menos a fold change (subexpresados en el tramiento sano ) (overexpresion en sanos es los que etsan al lado derecho  )
+hay que identificat cua,es son los genes del lado izq... pero para los sano......
+si hubier acolocado enfermos contra sanos saldria diferntes y lo que indicaria que los que estan en laiz q son subexpresion en los enfermedos (
+unp tiende a buscar losque mas se sobre espexron o los que mas se subexpresaron ( osea valores altos en el eje y)
+
+<img width="630" height="541" alt="image" src="https://github.com/user-attachments/assets/39b35497-2c04-4933-8090-027115634c52" />
+
+a nivel de esprexion de genes si hay diferncia entre un tratamientio y otro???
+si se estah separando las lineas celulares sanas y on cancer...
+que se predna uno u tro si esta relacionado con el cancer...
+si no huviera seprarscio diriasmo que la causa de l cancer o es por expresion de genes sino a nivel de genoma...
+
+
+<img width="579" height="552" alt="image" src="https://github.com/user-attachments/assets/4301eede-c1ff-45c0-a333-01cd7f34bfc6" />
+
+Es un clasico hacer un heatmap...  se coloca enel eje  X el nombre de las muestras...  ada una correspoende a una columna y em el eje Y estan los nombres de genes esto s ehace a partir del valor de conteso, indicxa cuantas veces este gen  aparece mas o menis colocar amarillonaprece mucho  y rojo aparece menos veces, en la columan de enfermos los amarillos son los que mas se expresan.
+
+
+MARIANAAAAAAAAAA MUEVALE PORQUE ESTO ES SOLO EXPRESION Y TU QUERIAS HACER DO (LO DE rutas y los de exponesssssssssss)
