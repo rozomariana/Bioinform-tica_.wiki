@@ -123,7 +123,7 @@ Cálculo de estadísticas básicas (N50, número de contigs) del archivo `Trinit
 `cd /home/bio.pt/data/marianarozor/clases/transcriptomica/rnaseq_reads/trimmed_reads/trinity_out`
 
 
-# CLASE 2 TRANSCRIPTOMICA ANALSIS DE EXPRESIÓN DE GENES
+# CLASE 2 TRANSCRIPTOMICA ANALISIS DE EXPRESIÓN DE GENES
 
 ```
 GTF
