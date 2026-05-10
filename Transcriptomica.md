@@ -123,7 +123,9 @@ Cálculo de estadísticas básicas (N50, número de contigs) del archivo `Trinit
 `cd /home/bio.pt/data/marianarozor/clases/transcriptomica/rnaseq_reads/trimmed_reads/trinity_out`
 
 
-------------CLASE 2:
+# CLASE 2 TRANSCRIPTOMICA ANALSIS DE EXPRESIÓN DE GENES
+
+```
 GTF
  ↓
 extraer splice sites y exones
@@ -136,25 +138,29 @@ obtener SAM
  ↓
 convertir a BAM ordenado
  ↓
-análisis downstream
-
-
-
-
+análisis
+```
 
 #1.Descarga de genoma 
+
+```
 wget https://ftp.ensembl.org/pub/release-115/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz
 wget https://ftp.ensembl.org/pub/release-115/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.chromosome.22.fa.gz
 wget https://ftp.ensembl.org/pub/release-115/gtf/homo_sapiens/Homo_sapiens.GRCh38.115.gtf.gz
+```
 
 #2.Copie las secuencias...
+
+```
 cp difexpp_human /home/bio.pt/data/marianarozor/clases/transcriptomica/expreson_genoma_ref_anotation
 #NO HICE FILTROSSSSS.... SERÁ QUE TOCABA O YA ESTABAN FILTRADOS??
-
-
+```
 
 #3. Codigo para todo el index_mapeo:
+
+```
 nano index_mapeo.sh
+
 #!/bin/bash
 #SBATCH -p dev
 #SBATCH -N 1
@@ -180,7 +186,11 @@ $APP/hisat2-build -p 8 --ss splicesites.tsv --exon exons.tsv chr22_with_ERCC92.f
 # Nombres de muestras
 ls *fastq.gz | sed 's/\.read.*//' > nombres_archivos.txt
 
-# Alineamientos
+```
+
+### Alineamientos
+
+```
 for line in $(cat nombres_archivos.txt)
 do
 $APP/hisat2 -p 8 -x chr22_genome_tran \
@@ -189,8 +199,11 @@ $APP/hisat2 -p 8 -x chr22_genome_tran \
 -S $line.sam \
 2>> resumen_aln.txt
 done
+```
 
-# SAM a BAM
+### SAM a BAM
+
+````
 for line in $(cat nombres_archivos.txt)
 do
 /datacnmat01/ciencias/appsbio/conda/envs/appsb/bin/samtools sort -@ 8 -o $line.bam $line.sam
@@ -198,8 +211,9 @@ rm $line.sam
 done
 
 rm -f tmp_*
+```
 
-
+``` sbash 
 #Para Analizar si todo salio bien:
 ls
 salloc
@@ -210,10 +224,14 @@ do
   samtools flagstat $i
 done
 less less resumen_aln.txt
-#Anlaiszar loa nyerior sobre todo loq eusalio despeus del for o ademas ver si es lo msivo que esta en el archivo resumen_aln.txt
+```
 
+#Analizar lo anterior sobre todo lo  que salio despues del for o ademas ver si es lo mismo que esta en el archivo resumen_aln.txt
 #4. Análisis de expresión (matrices y R studio)
+
+```
 nano conteos.sh
+
 #!/bin/bash
 #SBATCH -p dev
 #SBATCH -N 1
@@ -225,7 +243,6 @@ nano conteos.sh
 #SBATCH --mail-type=ALL
 
 APP=/datacnmat01/ciencias/appsbio/conda/envs/appsb/bin
-
 for line in $(cat nombres_archivos.txt)
 do
 $APP/htseq-count \
@@ -244,18 +261,18 @@ join UHR_Rep1_gene.tsv UHR_Rep2_gene.tsv | join - UHR_Rep3_gene.tsv | join - HBR
 echo "GeneID UHR_Rep1 UHR_Rep2 UHR_Rep3 HBR_Rep1 HBR_Rep2 HBR_Rep3" > header.txt
 cat header.txt gene_read_counts_table_all.tsv > head_gene_read_counts_table_all.tsv
 head -n -5 head_gene_read_counts_table_all.tsv > final_gene_read_counts_table_all.tsv
+```
 
-el anterior es un head inverso estan quitando las ultimas 5 lineas....(no tienen comteos de genes) en la anterior tabla sale el gen y en las columnas la cantidad de vez que s eencontro por muestra.... entonces me idica cual es estan mas un tratamiento que en otro... pero se debe normalizar... para garntizar que no es porque se secuencio mas vez ... sino porque  de verdad esta sobre expresnadose 
+#**Expliccación:** El anterior es un head inverso estan quitando las ultimas 5 lineas....(no tienen conteos de genes) en la anterior tabla sale el gen y en las columnas la cantidad de veces que se encontro por muestra.... entonces me indica cual es estan mas en un tratamiento sobre el otro tratamiento... pero se debe normalizar... para garantizar que no es porque se secuencio mas vez ... sino porque  de verdad esta sobre expresandose.
 
-# 8. CONCLUSIÓN SIMPLE
-Error: falta índice .bai
-Impacto: bajo (no rompe el análisis)
-Solución: correr samtools index
-Resultado: tu pipeline está bien
-#ENTENDERRR ESTE ERROR PUES UGUAL FUNCIONO PERO EN  MI PROYECTO NO DEBE PASAR ESTO
+Me salio un error:
+* Error: falta índice .bai
+* Impacto: bajo (no rompe el análisis)
+* Solución: correr samtools index
+* Resultado: tu pipeline está bien
+# Igual funciono el codigo pero debo comprender porque ocurrio para prevenir.
 
-
-
+```
 module load R 3.6.3
 R
 library(edgeR)
@@ -296,12 +313,19 @@ y <- calcNormFactors(y)
 y <- estimateDisp(y, design)
 
 fit <- glmFit(y, design)
-#Se coloca cque con que estoy comaparando y las muestras a cual tratamiento pertenece.
+```
+
+#Se coloca que con que estoy comparando y las muestras a cual tratamiento pertenece.
 my.contrasts <- makeContrasts(HBR_UHR=HBR-UHR, levels=design)
+
+```
 qlf <- glmLRT(fit, contrast=my.contrasts[,"HBR_UHR"])
 summary(decideTests(qlf, p.value=0.05))
+```
 
-#IMPORTANTE EL ORDEN DE LA COMPARACIÓN EJMPLO SANO CONTRA CANCERIGENO IMPORTANTE SABER CULA ES LE TRATAMIENTO COMO PRIMER TRATMIENTO PORQUE LO QUE ME DA LA TABAL ES LO QUE SE DSOBRE EXPRESA  NO EN EL SANO SINO EN E SIGUEINTE OSEA EL ENFERMO... ENTOMVCES DEBO PENSSAR COMO COLOCO ESTO PARA SABER 
+### **IMPORTANTE:** Orden de ComparaciónAl analizar la tabla, el orden debe ser Sano vs. Cancerígeno (Control vs. Tratamiento). La expresión génica mostrada corresponde a lo que se sobreexpresa en la muestra enferma/tratada respecto a la sana, no al revés. Es fundamental definir cuál es el primer tratamiento para interpretar correctamente la sobreexpresión.
+
+```
 topTags(qlf)
 points <- 23
 colors <- c("red","blue")
@@ -350,12 +374,12 @@ dev.off()
 
 
 scp -i bio.pt.pem -P 53841 bio.pt@loginpub-hpc.urosario.edu.co:/home/bio.pt/data/marianarozor/clases/transcriptomica/expreson_genoma_ref_anotation/difexpp_human/*.pdf /mnt/c/Users/Mariana\ Rozo/Downloads/
+```
 
-
-debo analisasr :
-resumen_aln.txt o los resultados del for después del alineamiento usando los bam
-y los 3 graficoss.odf que descarge
-#Los archivos eesta  en este repositorio ya subidos para anlizarlos
+Debo analizar:
+1. Resumen_aln.txt o los resultados del for después del alineamiento usando los bam
+1. y los 3 graficoss.odf que descarge
+1. #Los archivos eesta  en este repositorio ya subidos para anlizarlos
 
 <img width="526" height="176" alt="image" src="https://github.com/user-attachments/assets/cd4237ad-219e-4bba-b5c9-e57d58a34c9c" />
 
@@ -367,9 +391,6 @@ y los 3 graficoss.odf que descarge
 3. cuando hacemos un mapeo es ideal mayor al 90 % porque menos se esta esta perdiedno infomacion
 4. CONTEOS: Identifico la cantidad de genes que tengo, en cada tratamiento mas cantidad del gen indica que se esta sbre expresando 
 que pasa en el casp de que no tengo bradizoitos 0 dpi... o seria los taquizoitos el control?? porque el programa no copara contra mi control para saber si relamente se esta sobre expresando o no? o si esun estado normal del parasito??'
-
-1. ¿Quién es el control?Tu control es el 28 dpi (Estado Crónico Temprano).Vas a comparar al "viejo" contra el "joven":Control (Referencia): 28 dpi.Tratamiento: 120 dpi (Estado Crónico Tardío).2. ¿Qué te va a decir el programa?El programa va a buscar qué genes cambian en esos 92 días de diferencia. No estás comparando taquizoíto vs. bradizoíto, estás comparando Bradizoíto vs. Bradizoíto.Sobre-expresados (en 120 dpi): Son genes que el parásito necesita para la supervivencia a largo plazo, latencia profunda o para resistir al sistema inmune durante meses.Sub-expresados (en 120 dpi): Son genes que quizás eran importantes al principio de la cronicidad (día 28), pero que el parásito ya no necesita cuando el quiste está totalmente maduro y "dormido" en el día 120.
-
 
 Se normaliza por muestra.
 RPKM: normaliza po lecturas
@@ -399,5 +420,3 @@ si no huviera seprarscio diriasmo que la causa de l cancer o es por expresion de
 
 Es un clasico hacer un heatmap...  se coloca enel eje  X el nombre de las muestras...  ada una correspoende a una columna y em el eje Y estan los nombres de genes esto s ehace a partir del valor de conteso, indicxa cuantas veces este gen  aparece mas o menis colocar amarillonaprece mucho  y rojo aparece menos veces, en la columan de enfermos los amarillos son los que mas se expresan.
 
-
-MARIANAAAAAAAAAA MUEVALE PORQUE ESTO ES SOLO EXPRESION Y TU QUERIAS HACER DO (LO DE rutas y los de exponesssssssssss)
