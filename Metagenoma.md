@@ -66,3 +66,17 @@ metaspades.py -1 R1_pairedJP4D.fastq.gz -2 R2_pairedJP4D.fastq.gz -o assembly_JP
 spades.py --careful -1 R1_paired.fastq -2 R2_paired.fastq -o ecoli_illumina
 /datacnmat01/ciencias/appsbio/conda/pkgs/quast-5.2.0-py39pl5321h4e691d4_3/opt/quast-5.2.0/quast.py scaffolds.fasta -o quast_results
 
+### Para Shoutg goundg se debe crear los mac  pero para metabarcoding no es obligatorio
+Se crea una carpeta de donde esta el ensamblaje y ahi msimo coloco  los archivos R1_paired.fastq.gz  y R2_paired.fastq.gz
+
+~/data/MaxBin-2.2.7/run_MaxBin.pl -thread 4 -contig contigs.fasta -reads R1_pairedJP4D.fastq.gz -reads2 R2_pairedJP4D.fastq.gz -out MAXBIN/JP4D
+~/data/MaxBin-2.2.7/run_MaxBin.pl -thread 4 -contig contigs.fasta -reads R1_pairedJP4D.fastq.gz -reads2 R2_pairedJP4D.fastq.gz -out MAXBIN/JP4D
+
+
+##TENGO QUE CORRER LO ANTERIOR Y LUEGO SI CORRO LO DE KRAKEN Y LUEGO SI VISULAIZAON COMO SIEMPRE EN PAVIAN 
+EN PAVINA:
+se puede visualizar  cuantas de las lecturas por grupos taxonómicos hay y cuadnto de toda la base se clasifico generalmente es mas difil con este tipo de meustra y sañen valores cercamos a 30 %
+#salen Macs y la asignacuon taxonomica se hace para cada uno dde los mac n nuestro caso solo harenmoscon uno por el ejercicio que estamos haciendo
+
+
+SE DESCARGA EL REPORT QUE ME SALGA Y EL DE LA DIRECCIÓN  LA RUTA ES E DATA REPORFILES 
