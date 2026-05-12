@@ -334,6 +334,10 @@ qlf <- glmLRT(fit, contrast=my.contrasts[,"HBR_UHR"])
 summary(decideTests(qlf, p.value=0.05))
 ```
 
+Expliacción tabla anterior: FOTO BUSCAR ...
+
+Se reconoce los genes en la primera columna resaltandos elos ARCC que son los controles artificiles,  los valores estadisticos LogFC: Indiica cuanto cambia de la muestra A a la muestra B (cuantas veces cambia de una sobre otra) siendo los valores negativos genes subexpresados y genes positivos estan sobre expresados (alli se aplica el segundo filtro teniendo en cuenta un LogFC>2 o <2; y el p-valor: Indica si lso resulatdos son a al azar, el FDR es un valor de p-valor corregido. y se analiza el LR  usa el principo de chi-curdado con gardos de libertad en este caso s eevaluza eque entre mas grande mejor.
+
 ### **IMPORTANTE:** Orden de ComparaciónAl analizar la tabla, el orden debe ser Sano vs. Cancerígeno (Control vs. Tratamiento). La expresión génica mostrada corresponde a lo que se sobreexpresa en la muestra enferma/tratada respecto a la sana, no al revés. Es fundamental definir cuál es el primer tratamiento para interpretar correctamente la sobreexpresión.
 
 ```
