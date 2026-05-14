@@ -80,3 +80,116 @@ se puede visualizar  cuantas de las lecturas por grupos taxonómicos hay y cuadn
 
 
 SE DESCARGA EL REPORT QUE ME SALGA Y EL DE LA DIRECCIÓN  LA RUTA ES E DATA REPORFILES 
+
+```
+# --- Procesamiento y Gráficos ---
+merged_metagenomes <- import_biom("cuatroc.biom")
+class(merged_metagenomes)
+head(merged_metagenomes@tax_table@.Data)
+
+# Limpieza de nombres de taxonomía y asignación de columnas
+merged_metagenomes@tax_table@.Data <- substring(merged_metagenomes@tax_table@.Data, 4)
+colnames(merged_metagenomes@tax_table@.Data)<- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
+
+# Exploración rápida
+unique(merged_metagenomes@tax_table@.Data[,"Phylum"])
+sum(merged_metagenomes@tax_table@.Data[,"Phylum"] == "Firmicutes")
+unique(merged_metagenomes@tax_table@.Data[merged_metagenomes@tax_table@.Data[,"Phylum"] == "Firmicutes", "Class"])
+
+# Filtrado: Solo bacterias y géneros identificados
+merged_metagenomes <- subset_taxa(merged_metagenomes, Kingdom == "Bacteria")
+summary(merged_metagenomes@tax_table@.Data== "")
+merged_metagenomes <- subset_taxa(merged_metagenomes, Genus != "")
+
+# Transformación a abundancia relativa (%)
+percentages <- transform_sample_counts(merged_metagenomes, function(x) x*100 / sum(x) )
+percentages_glom <- tax_glom(percentages, taxrank = 'Phylum')
+percentages_df <- psmelt(percentages_glom)
+
+# Preparación para abundancia absoluta
+absolute_glom <- tax_glom(physeq = merged_metagenomes, taxrank = "Phylum")
+absolute_df <- psmelt(absolute_glom)
+
+# --- Generación de PDFs y Plots ---
+
+pdf("absolute_porcentaje_Phylum.pdf")
+
+# Gráfico de Abundancia Absoluta
+absolute_df$Phylum <- as.factor(absolute_df$Phylum)
+phylum_colors_abs <- colorRampPalette(brewer.pal(8,"Dark2"))(length(levels(absolute_df$Phylum)))
+absolute_plot <- ggplot(data= absolute_df, aes(x=Sample, y=Abundance, fill=Phylum)) +
+      geom_bar(stat="identity", position="stack") +
+      scale_fill_manual(values = phylum_colors_abs)
+print(absolute_plot) 
+
+# Gráfico de Abundancia Relativa
+percentages_df$Phylum <- as.factor(percentages_df$Phylum)
+phylum_colors_rel <- colorRampPalette(brewer.pal(8,"Dark2"))(length(levels(percentages_df$Phylum)))
+relative_plot <- ggplot(data=percentages_df, aes(x=Sample, y=Abundance, fill=Phylum)) +
+      geom_bar(stat="identity", position="stack") +
+      scale_fill_manual(values = phylum_colors_rel)
+print(relative_plot)
+dev.off()
+
+# --- Diagrama de Cuerdas (Circos Plot) ---
+
+data_circos <- percentages_df %>%
+  mutate(Phylum = as.character(Phylum)) %>% 
+  group_by(Sample, Phylum) %>%
+  summarise(Abundance = sum(Abundance), .groups = 'drop')
+
+# Matriz de adyacencia
+chord_matrix <- data_circos %>%
+  pivot_wider(names_from = Phylum, values_from = Abundance, values_fill = 0) %>%
+  column_to_rownames("Sample")
+mat <- as.matrix(chord_matrix)
+
+sample_names <- rownames(mat)
+phyla_names <- colnames(mat)
+all_entities <- c(sample_names, phyla_names)
+n_entities <- length(all_entities)
+
+# Paleta de colores manual
+colores_muestras <- c(
+  "JC1A" = "#de2d26", # Lago natural
+  "JP41" = "#31a354", # Pozo no fertilizado (Control)
+  "JP4D" = "#3182bd"  # Pozo fertilizado
+)
+
+colores_phyla <- turbo(length(phyla_names)) 
+names(colores_phyla) <- phyla_names
+grid.col <- colores_phyla
+
+for(sample in names(colores_muestras)) {
+    if(sample %in% all_entities) {
+        grid.col[sample] <- colores_muestras[sample]
+    }
+}
+
+circos.clear()
+circos.par(gap.after = rep(1.5, n_entities))
+
+pdf("circosplot.pdf")
+chordDiagram(mat, 
+             reduce = 0, 
+             grid.col = grid.col, 
+             transparency = 0.4, 
+             directional = 1, 
+             direction.type = c("diffHeight", "arrows"), 
+             link.arr.type = "big.arrow",
+             annotationTrack = "grid", 
+             preAllocateTracks = list(track.height = 0.3)
+             )
+
+# Etiquetas y detalles finales
+circos.track(track.index = 1, panel.fun = function(x, y) {
+  circos.text(CELL_META$xcenter, CELL_META$ylim[1], CELL_META$sector.index, 
+              facing = "clockwise", niceFacing = TRUE, adj = c(0, 0.5), 
+              cex = 0.3)
+}, bg.border = NA)
+
+title("Distribución de Phyla por Muestra")
+dev.off()
+```
+
+En este estudio se analizaron tres muestras principales: JC1A (lago natural), JP41 (pozo no fertilizado como control) y JP4D (pozo fertilizado). A través del gráfico de abundancias, se observó que el entorno con fertilizante (JP4D) presenta una mayor diversidad de filos y especies. Específicamente, las Acidobacterias muestran una mayor presencia en las cuencas naturales, mientras que en la muestra control predominan los Bacteroidetes. El filo más dominante en el sistema es Proteobacterias, especialmente en el pozo fertilizado, hallazgo que se ve respaldado por el gráfico circular de cuerdas (Circos plot), el cual evidencia una interacción mayoritaria con este grupo taxonómico en consistencia con los datos de abundancia relativa. Esta síntesis de la interpretación biológica es el punto clave que será evaluado.
