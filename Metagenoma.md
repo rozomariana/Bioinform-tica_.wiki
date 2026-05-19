@@ -191,5 +191,18 @@ circos.track(track.index = 1, panel.fun = function(x, y) {
 title("Distribución de Phyla por Muestra")
 dev.off()
 ```
+Análisis:
 
-En este estudio se analizaron tres muestras principales: JC1A (lago natural), JP41 (pozo no fertilizado como control) y JP4D (pozo fertilizado). A través del gráfico de abundancias, se observó que el entorno con fertilizante (JP4D) presenta una mayor diversidad de filos y especies. Específicamente, las Acidobacterias muestran una mayor presencia en las cuencas naturales, mientras que en la muestra control predominan los Bacteroidetes. El filo más dominante en el sistema es Proteobacterias, especialmente en el pozo fertilizado, hallazgo que se ve respaldado por el gráfico circular de cuerdas (Circos plot), el cual evidencia una interacción mayoritaria con este grupo taxonómico en consistencia con los datos de abundancia relativa. Esta síntesis de la interpretación biológica es el punto clave que será evaluado.
+En este estudio se analizaron tres muestras principales: JC1A (lago natural), JP41 (pozo no fertilizado como control) y JP4D (pozo fertilizado). 
+
+<img width="559" height="562" alt="image" src="https://github.com/user-attachments/assets/1c01a665-3e30-45eb-8086-a629a81326fe" />
+
+Análisis: A través del gráfico de abundancias, se observó que el entorno con fertilizante (JP4D) presenta una mayor diversidad de filos y especies. Específicamente, las Acidobacterias muestran una mayor presencia en las cuencas naturales, mientras que en la muestra control predominan los Bacteroidetes. 
+
+<img width="565" height="561" alt="image" src="https://github.com/user-attachments/assets/0285264f-7c9e-41bd-af7c-8df2922a8c7f" />
+
+Análisis:
+
+<img width="676" height="564" alt="image" src="https://github.com/user-attachments/assets/c876e228-b532-49a8-bfe9-686d9aa77662" />
+
+Análisis: El philo más dominante en el sistema es Proteobacterias, especialmente en el pozo fertilizado, hallazgo que se ve respaldado por el gráfico circular de cuerdas (Circos plot), el cual evidencia una interacción mayoritaria con este grupo taxonómico en consistencia con los datos de abundancia relativa. 
